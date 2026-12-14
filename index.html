@@ -2,682 +2,1384 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>バスケットボール作戦板</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>白岳ミニバスケットボール教室｜呉市・小学1〜5年生 男女部員募集中</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tealbrand: {
+              50: '#eef7fb',
+              100: '#d5ebf5',
+              200: '#add7eb',
+              500: '#046a96',
+              600: '#024B6B',
+              700: '#013a54',
+              800: '#012a3d',
+              900: '#011c29'
+            },
+            court: {
+              400: '#fb923c',
+              500: '#f97316',
+              600: '#ea580c'
+            },
+            girls: {
+              50: '#fdf2f6',
+              100: '#fae5ed',
+              200: '#f3c6d8',
+              600: '#600028',
+              700: '#5a0427'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', '"Hiragino Kaku Gothic ProN"', '"Hiragino Sans"', '"Yu Gothic"', 'Meiryo', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: none;
+    body {
+      font-family: 'Inter', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', Meiryo, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #0f172a;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", sans-serif;
-      color: #f8fafc;
+    .page-panel {
+      display: none;
+      animation: fadeIn 0.28s ease-out;
     }
-    #app-container {
-      display: flex;
-      flex-direction: row;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-      position: relative;
-    }
-
-    /* 左右のツールサイドバー */
-    .sidebar {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 6px;
-      padding: 4px;
-      background: rgba(15, 23, 42, 0.95);
-      z-index: 20;
-      flex-shrink: 0;
-    }
-    #sidebar-left {
-      width: 62px;
-      border-right: 1px solid #334155;
-    }
-    #sidebar-right {
-      width: 62px;
-      border-left: 1px solid #334155;
-    }
-
-    .tool-btn {
-      width: 52px;
-      height: 40px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 600;
-      border: 1px solid #475569;
-      background: #1e293b;
-      color: #cbd5e1;
-      border-radius: 8px;
-      cursor: pointer;
-      line-height: 1.1;
-      transition: all 0.15s ease;
-    }
-    .tool-btn span.icon {
-      font-size: 14px;
-      margin-bottom: 2px;
-    }
-    .tool-btn.active {
-      background: #2563eb;
-      color: #ffffff;
-      border-color: #60a5fa;
-      box-shadow: 0 0 8px rgba(37, 99, 235, 0.6);
-    }
-    .tool-btn.danger {
-      border-color: #ef4444;
-      color: #f87171;
-    }
-    .tool-btn.danger:active {
-      background: #dc2626;
-      color: #fff;
-    }
-
-    /* ペン設定用 */
-    .color-picker-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      align-items: center;
-    }
-    .color-dot {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: 2px solid #475569;
-      cursor: pointer;
-      transition: transform 0.15s, border-color 0.15s;
-    }
-    .color-dot.active {
-      transform: scale(1.15);
-      border-color: #38bdf8;
-      box-shadow: 0 0 6px #38bdf8;
-    }
-
-    .line-type-btn {
-      width: 52px;
-      height: 32px;
-      font-size: 10px;
-      font-weight: bold;
-      border: 1px solid #475569;
-      background: #1e293b;
-      color: #cbd5e1;
-      border-radius: 6px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .line-type-btn.active {
-      background: #3b82f6;
-      color: white;
-      border-color: #93c5fd;
-    }
-
-    /* コート表示エリア */
-    #court-wrapper {
-      flex: 1;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      background: #0b1120;
-      overflow: hidden;
-    }
-    #court-stage {
-      position: relative;
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
-      border: 2px solid #000000;
-      background-color: #fff099; /* 指定の薄黄色 */
-    }
-    canvas {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
+    .page-panel.active {
       display: block;
     }
-    #bg-canvas { z-index: 1; }
-    #draw-canvas { z-index: 2; pointer-events: none; }
-    #piece-canvas { z-index: 3; pointer-events: auto; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    body.edit-mode [data-editable] {
+      outline: 2px dashed rgba(249, 115, 22, 0.65);
+      outline-offset: 3px;
+      border-radius: 4px;
+      cursor: text;
+      transition: background-color 0.15s ease;
+    }
+    body.edit-mode [data-editable]:hover,
+    body.edit-mode [data-editable]:focus {
+      background-color: rgba(249, 115, 22, 0.08);
+      outline-color: #f97316;
+    }
+    .edit-only {
+      display: none !important;
+    }
+    body.edit-mode .edit-only {
+      display: inline-flex !important;
+    }
+    body.edit-mode .edit-only-block {
+      display: block !important;
+    }
+    .edit-only-block {
+      display: none !important;
+    }
+    .img-edit-wrap {
+      position: relative;
+    }
+    .img-edit-btn {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      z-index: 20;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
-<body>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-<div id="app-container">
-  <!-- 左サイドバー（基本操作） -->
-  <div id="sidebar-left" class="sidebar">
-    <button id="btn-mode-move" class="tool-btn active" onclick="setMode('move')">
-      <span class="icon">👆</span>移動
-    </button>
-    <button id="btn-mode-draw" class="tool-btn" onclick="setMode('draw')">
-      <span class="icon">✏️</span>描く
-    </button>
-    <button id="btn-mode-erase" class="tool-btn" onclick="setMode('erase')">
-      <span class="icon">🧽</span>消す
-    </button>
-    <div style="height: 1px; width: 44px; background: #334155; margin: 2px 0;"></div>
-    <button class="tool-btn" onclick="undoDraw()">
-      <span class="icon">↩️</span>戻す
-    </button>
-    <button class="tool-btn danger" onclick="clearDraw()">
-      <span class="icon">🗑️</span>線消去
-    </button>
-    <button class="tool-btn" onclick="resetPieces()">
-      <span class="icon">🔄</span>初期位置
-    </button>
-  </div>
-
-  <!-- 中央（コート） -->
-  <div id="court-wrapper">
-    <div id="court-stage">
-      <canvas id="bg-canvas"></canvas>
-      <canvas id="draw-canvas"></canvas>
-      <canvas id="piece-canvas"></canvas>
+  <!-- Top Announcement Bar -->
+  <div class="bg-tealbrand-800 text-white text-xs sm:text-sm py-2 px-4 text-center">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+      <span class="inline-flex items-center gap-1 bg-court-500 text-white font-bold px-2 py-0.5 rounded-full text-xs">新入部員募集</span>
+      <span data-editable="top-banner">小学1年生〜5年生の男子・女子、大募集中！初心者・他小学校からも大歓迎です。</span>
+      <button type="button" data-nav="contact" class="underline font-semibold text-court-400 hover:text-white transition">無料体験を申し込む →</button>
     </div>
   </div>
 
-  <!-- 右サイドバー（ペンスタイル） -->
-  <div id="sidebar-right" class="sidebar">
-    <!-- 色 -->
-    <div class="color-picker-group">
-      <div class="color-dot active" style="background:#ef4444;" onclick="setPenColor('#ef4444', this)"></div>
-      <div class="color-dot" style="background:#3b82f6;" onclick="setPenColor('#3b82f6', this)"></div>
-      <div class="color-dot" style="background:#22c55e;" onclick="setPenColor('#22c55e', this)"></div>
-      <div class="color-dot" style="background:#ffffff;" onclick="setPenColor('#ffffff', this)"></div>
-      <div class="color-dot" style="background:#0f172a;" onclick="setPenColor('#0f172a', this)"></div>
+  <!-- Header Navigation -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 h-16 sm:h-18 flex items-center justify-between gap-3">
+      <!-- Team Logo -->
+      <button type="button" id="brand-logo-btn" data-nav="home" class="flex items-center gap-3 text-left group shrink-0">
+        <div class="h-11 sm:h-12 rounded-xl overflow-hidden flex items-center justify-center shadow-sm transition">
+          <img src="data:image/jpeg;base64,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" alt="SHIRATAKE HIROSHIMA ロゴ" class="h-full w-auto object-cover">
+        </div>
+        <div class="hidden sm:block">
+          <div class="font-extrabold text-tealbrand-700 text-sm sm:text-base leading-tight tracking-tight" data-editable="brand-name">白岳ミニバスケットボール教室</div>
+          <div class="text-[11px] font-semibold text-slate-500 tracking-wider" data-editable="brand-sub">広島県呉市｜男子・女子</div>
+        </div>
+      </button>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center gap-1" aria-label="メインナビゲーション">
+        <button type="button" data-nav="home" class="nav-link px-3 py-2 rounded-lg text-sm font-bold text-tealbrand-700 bg-tealbrand-50 transition">ホーム</button>
+        <button type="button" data-nav="practice" class="nav-link px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-tealbrand-700 hover:bg-slate-100 transition">練習・案内</button>
+        <button type="button" data-nav="recruit" class="nav-link px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-tealbrand-700 hover:bg-slate-100 transition">部員募集</button>
+        <button type="button" data-nav="records" class="nav-link px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-tealbrand-700 hover:bg-slate-100 transition">成績・年間予定</button>
+        <button type="button" data-nav="contact" class="ml-2 px-4 py-2 rounded-xl text-sm font-bold bg-court-500 text-white hover:bg-court-600 shadow-sm transition inline-flex items-center gap-1.5">
+          <i data-lucide="calendar-check" class="w-4 h-4"></i>
+          <span>体験・見学申込</span>
+        </button>
+      </nav>
+
+      <!-- Mobile Menu Button -->
+      <div class="flex items-center gap-2 lg:hidden">
+        <button type="button" data-nav="contact" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-court-500 text-white hover:bg-court-600 transition">体験申込</button>
+        <button type="button" id="mobile-menu-btn" aria-label="メニューを開く" class="p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
     </div>
-    <div style="height: 1px; width: 44px; background: #334155; margin: 2px 0;"></div>
-    <!-- 線の種類 -->
-    <button id="btn-line-arrow-solid" class="line-type-btn active" onclick="setLineType('arrow-solid')">➜ 実線</button>
-    <button id="btn-line-arrow-dash" class="line-type-btn" onclick="setLineType('arrow-dash')">➜ 点線</button>
-    <button id="btn-line-solid" class="line-type-btn" onclick="setLineType('solid')">― 実線</button>
-    <button id="btn-line-dash" class="line-type-btn" onclick="setLineType('dash')">⋯ 点線</button>
+
+    <!-- Mobile Dropdown Nav -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1">
+      <button type="button" data-nav="home" class="mobile-nav-link w-full text-left px-3 py-2.5 rounded-lg text-sm font-bold text-tealbrand-700 bg-tealbrand-50">ホーム</button>
+      <button type="button" data-nav="practice" class="mobile-nav-link w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100">練習時間・場所・持ち物</button>
+      <button type="button" data-nav="recruit" class="mobile-nav-link w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100">部員募集（1〜5年生 男女）</button>
+      <button type="button" data-nav="records" class="mobile-nav-link w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100">成績・大会履歴・年間予定</button>
+      <button type="button" data-nav="contact" class="mobile-nav-link w-full text-left px-3 py-2.5 rounded-lg text-sm font-bold text-court-600 hover:bg-orange-50">無料体験・見学のお申し込み</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1">
+
+    <!-- ==================== PAGE 1: HOME ==================== -->
+    <section id="page-home" class="page-panel active">
+      <!-- Hero Section -->
+      <div class="relative bg-tealbrand-900 text-white overflow-hidden">
+        <div class="max-w-6xl mx-auto px-4 py-12 sm:py-16 lg:py-20 grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6 space-y-5 relative z-10">
+            <div class="inline-flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-court-500 text-white text-xs font-bold tracking-wide">男子・女子 どちらも活動中</span>
+              <span class="px-3 py-1 rounded-full bg-tealbrand-700 border border-tealbrand-500 text-tealbrand-100 text-xs font-semibold">対象：小学1〜5年生</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight" data-editable="hero-title">
+              仲間と走る、<br>バスケがもっと好きになる。
+            </h1>
+            <p class="text-tealbrand-100 text-sm sm:text-base leading-relaxed" data-editable="hero-desc">
+              白岳ミニバスケットボール教室は、広島県呉市の白岳小学校体育館を中心に活動する小学生（男女）のミニバスチームです。全国大会出場3回の歴史を大切にしながら、はじめての子も楽しく基礎から学べる環境で仲間を待っています！
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button type="button" data-nav="contact" class="px-6 py-3.5 rounded-xl bg-court-500 hover:bg-court-600 text-white font-bold text-sm sm:text-base shadow-lg shadow-orange-950/30 transition inline-flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span>無料体験・見学に申し込む</span>
+              </button>
+              <button type="button" data-nav="recruit" class="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-sm sm:text-base transition inline-flex items-center gap-2">
+                <span>1〜5年生 募集要項を見る</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-3 gap-3 pt-4 border-t border-white/15">
+              <div>
+                <div class="text-xl sm:text-2xl font-extrabold text-court-400" data-editable="stat-1-num">1〜5年生</div>
+                <div class="text-xs text-tealbrand-100" data-editable="stat-1-label">男女ともに募集中</div>
+              </div>
+              <div>
+                <div class="text-xl sm:text-2xl font-extrabold text-white" data-editable="stat-2-num">全国大会 3回</div>
+                <div class="text-xs text-tealbrand-100" data-editable="stat-2-label">男女で全国出場実績</div>
+              </div>
+              <div>
+                <div class="text-xl sm:text-2xl font-extrabold text-court-400" data-editable="stat-3-num">体験無料</div>
+                <div class="text-xs text-tealbrand-100" data-editable="stat-3-label">いつでも見学・体験OK</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="relative rounded-3xl overflow-hidden shadow-2xl border border-white/15 bg-gradient-to-br from-[#005883] via-[#01354d] to-[#600028] p-6 sm:p-8">
+              <!-- Subtle Basketball Court Line Illustration (SVG) -->
+              <svg viewBox="0 0 400 280" class="absolute inset-0 w-full h-full opacity-15 pointer-events-none" fill="none" aria-hidden="true">
+                <rect x="16" y="16" width="368" height="248" rx="12" stroke="#ffffff" stroke-width="2" />
+                <line x1="200" y1="16" x2="200" y2="264" stroke="#ffffff" stroke-width="2" />
+                <circle cx="200" cy="140" r="46" stroke="#ffffff" stroke-width="2" />
+                <path d="M16 62 H92 A78 78 0 0 1 92 218 H16" stroke="#ffffff" stroke-width="2" />
+                <path d="M384 62 H308 A78 78 0 0 0 308 218 H384" stroke="#ffffff" stroke-width="2" />
+                <circle cx="52" cy="140" r="10" stroke="#f97316" stroke-width="2.5" />
+                <circle cx="348" cy="140" r="10" stroke="#f97316" stroke-width="2.5" />
+              </svg>
+
+              <div class="relative z-10 space-y-6">
+                <div class="rounded-2xl overflow-hidden shadow-lg border border-white/20 max-w-sm mx-auto">
+                  <img src="data:image/jpeg;base64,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" alt="SHIRATAKE HIROSHIMA 公式ロゴ" class="w-full h-auto object-cover">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 text-left">
+                  <div class="rounded-2xl bg-black/25 backdrop-blur-sm border border-white/15 p-4">
+                    <div class="inline-flex items-center gap-1.5 text-xs font-extrabold text-sky-200 mb-1">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#0482b8]"></span>
+                      <span>男子チーム</span>
+                    </div>
+                    <div class="text-xs sm:text-sm font-bold text-white" data-editable="hero-boys-days">月・水・金・土</div>
+                    <div class="text-[11px] text-tealbrand-100 mt-1" data-editable="hero-boys-sub">2027年2月 中国大会出場予定</div>
+                  </div>
+
+                  <div class="rounded-2xl bg-black/25 backdrop-blur-sm border border-white/15 p-4">
+                    <div class="inline-flex items-center gap-1.5 text-xs font-extrabold text-pink-200 mb-1">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#b01858]"></span>
+                      <span>女子チーム</span>
+                    </div>
+                    <div class="text-xs sm:text-sm font-bold text-white" data-editable="hero-girls-days">月・木・金・土</div>
+                    <div class="text-[11px] text-tealbrand-100 mt-1" data-editable="hero-girls-sub">初心者・低学年も大歓迎</div>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 rounded-2xl bg-white/10 border border-white/15 px-4 py-3 text-xs">
+                  <div class="flex items-center gap-2 text-white font-bold">
+                    <i data-lucide="map-pin" class="w-4 h-4 text-court-400 shrink-0"></i>
+                    <span data-editable="hero-venue">主な活動場所：呉市立 白岳小学校 体育館</span>
+                  </div>
+                  <button type="button" data-nav="practice" class="text-court-400 hover:text-white font-bold shrink-0">詳細 →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Highlights -->
+      <div class="max-w-6xl mx-auto px-4 py-12 sm:py-16">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="text-xs font-bold tracking-widest text-court-600 uppercase">OUR STRENGTH</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-tealbrand-800 mt-1" data-editable="home-points-title">白岳ミニバスが選ばれる3つの理由</h2>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition">
+            <div class="w-12 h-12 rounded-xl bg-tealbrand-50 text-tealbrand-600 flex items-center justify-center mb-4">
+              <i data-lucide="smile" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2" data-editable="point-1-title">初心者・低学年でも安心</h3>
+            <p class="text-sm text-slate-600 leading-relaxed" data-editable="point-1-desc">
+              「ボールに触るのがはじめて」という1・2年生も大歓迎！一人ひとりのペースに合わせて、ドリブルやパスの基礎から楽しく丁寧に指導します。
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition">
+            <div class="w-12 h-12 rounded-xl bg-orange-50 text-court-600 flex items-center justify-center mb-4">
+              <i data-lucide="users" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2" data-editable="point-2-title">男子・女子どちらも活躍</h3>
+            <p class="text-sm text-slate-600 leading-relaxed" data-editable="point-2-desc">
+              男子チーム・女子チームそれぞれが目標に向かって元気に活動中。学年の枠を超えて励まし合い、あいさつや思いやりも育みます。
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition">
+            <div class="w-12 h-12 rounded-xl bg-tealbrand-50 text-tealbrand-600 flex items-center justify-center mb-4">
+              <i data-lucide="trophy" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2" data-editable="point-3-title">伝統ある実績と目標づくり</h3>
+            <p class="text-sm text-slate-600 leading-relaxed" data-editable="point-3-desc">
+              過去に男女で全国大会へ計3回出場。4年生以下の大会（フレッシュ・ぶんぶんカップ）や5年生大会（くれしんカップ）もあり、成長を実感できます。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- News & Quick Links -->
+      <div class="bg-white border-y border-slate-200 py-12">
+        <div class="max-w-6xl mx-auto px-4 grid lg:grid-cols-12 gap-8 items-start">
+          <!-- News -->
+          <div class="lg:col-span-7">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-xl sm:text-2xl font-extrabold text-tealbrand-800 flex items-center gap-2">
+                <i data-lucide="megaphone" class="w-5 h-5 text-court-500"></i>
+                <span>お知らせ・最新情報</span>
+              </h2>
+              <button type="button" id="add-news-btn" class="edit-only text-xs font-bold bg-court-500 hover:bg-court-600 text-white px-3 py-1.5 rounded-lg items-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>お知らせを追加</span>
+              </button>
+            </div>
+            <div id="news-list" class="divide-y divide-slate-200 border border-slate-200 rounded-2xl bg-slate-50/50 overflow-hidden">
+              <div class="news-item p-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 justify-between">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-xs font-bold text-slate-500" data-editable="news-date-1">2026.12.08</span>
+                    <span class="px-2 py-0.5 rounded bg-court-500 text-white text-[11px] font-bold" data-editable="news-tag-1">募集</span>
+                  </div>
+                  <p class="text-sm font-medium text-slate-800" data-editable="news-text-1">新年度の仲間を大募集！小学1年生〜5年生の無料体験・見学を随時受け付けています。</p>
+                </div>
+                <button type="button" class="edit-only remove-row-btn text-xs text-red-600 hover:text-red-700 font-bold shrink-0">削除</button>
+              </div>
+              <div class="news-item p-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 justify-between">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-xs font-bold text-slate-500" data-editable="news-date-2">2026.12.06</span>
+                    <span class="px-2 py-0.5 rounded bg-tealbrand-600 text-white text-[11px] font-bold" data-editable="news-tag-2">大会</span>
+                  </div>
+                  <p class="text-sm font-medium text-slate-800" data-editable="news-text-2">第52回 広島県ミニバスケットボール大会（12/5・6）にて男子が第3位に入賞し、来年2月の中国大会出場が決定しました！</p>
+                </div>
+                <button type="button" class="edit-only remove-row-btn text-xs text-red-600 hover:text-red-700 font-bold shrink-0">削除</button>
+              </div>
+              <div class="news-item p-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 justify-between">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-xs font-bold text-slate-500" data-editable="news-date-3">2026.10.15</span>
+                    <span class="px-2 py-0.5 rounded bg-slate-600 text-white text-[11px] font-bold" data-editable="news-tag-3">案内</span>
+                  </div>
+                  <p class="text-sm font-medium text-slate-800" data-editable="news-text-3">公式ホームページを開設しました。練習時間や大会成績、年間予定を随時更新していきます。</p>
+                </div>
+                <button type="button" class="edit-only remove-row-btn text-xs text-red-600 hover:text-red-700 font-bold shrink-0">削除</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Overview Card -->
+          <div class="lg:col-span-5 bg-tealbrand-700 text-white rounded-2xl p-6 shadow-md space-y-4">
+            <h3 class="text-lg font-extrabold flex items-center gap-2">
+              <i data-lucide="map-pin" class="w-5 h-5 text-court-400"></i>
+              <span>教室の基本データ</span>
+            </h3>
+            <dl class="space-y-3 text-sm">
+              <div class="flex justify-between gap-4 border-b border-white/15 pb-2">
+                <dt class="text-tealbrand-100 shrink-0">活動チーム</dt>
+                <dd class="font-bold text-right" data-editable="quick-teams">男子チーム ／ 女子チーム</dd>
+              </div>
+              <div class="flex justify-between gap-4 border-b border-white/15 pb-2">
+                <dt class="text-tealbrand-100 shrink-0">募集対象</dt>
+                <dd class="font-bold text-right" data-editable="quick-target">小学1年生〜5年生（男女）</dd>
+              </div>
+              <div class="flex justify-between gap-4 border-b border-white/15 pb-2">
+                <dt class="text-tealbrand-100 shrink-0">主な練習場所</dt>
+                <dd class="font-bold text-right" data-editable="quick-place">白岳小学校 体育館 ほか</dd>
+              </div>
+              <div class="flex justify-between gap-4">
+                <dt class="text-tealbrand-100 shrink-0">体験・見学</dt>
+                <dd class="font-bold text-right text-court-400" data-editable="quick-trial">随時受付中（無料・要事前連絡）</dd>
+              </div>
+            </dl>
+            <div class="pt-2 grid grid-cols-2 gap-2">
+              <button type="button" data-nav="practice" class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-center transition">練習時間を見る</button>
+              <button type="button" data-nav="records" class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-center transition">成績・予定を見る</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Home Trial CTA Section -->
+      <div class="max-w-6xl mx-auto px-4 py-12">
+        <div class="rounded-3xl bg-gradient-to-r from-[#005883] to-[#600028] text-white p-7 sm:p-10 shadow-lg flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="space-y-2 text-center md:text-left">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-bold tracking-wider">無料体験・見学 随時受付中</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold" data-editable="home-cta-title">まずは気軽に体育館へ遊びに来ませんか？</h2>
+            <p class="text-xs sm:text-sm text-white/85" data-editable="home-cta-desc">小学1年生〜5年生の男子・女子、大募集中！Googleフォームまたは公式LINEからいつでもご連絡いただけます。</p>
+          </div>
+          <div class="flex flex-wrap justify-center gap-3 shrink-0">
+            <button type="button" data-nav="contact" class="px-6 py-3 rounded-xl bg-court-500 hover:bg-court-600 text-white font-bold text-sm shadow-md transition inline-flex items-center gap-2">
+              <i data-lucide="calendar-check" class="w-4 h-4"></i>
+              <span>体験・見学を申し込む</span>
+            </button>
+            <button type="button" data-nav="practice" class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm transition">
+              練習時間を見る
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: PRACTICE & INFO ==================== -->
+    <section id="page-practice" class="page-panel">
+      <div class="bg-tealbrand-700 text-white py-10 px-4">
+        <div class="max-w-6xl mx-auto">
+          <span class="text-xs font-bold text-court-400 tracking-widest uppercase">PRACTICE &amp; ACCESS</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">練習時間・練習場所・持ち物</h1>
+          <p class="text-tealbrand-100 text-sm mt-2" data-editable="practice-lead">男子チーム・女子チームそれぞれの活動日や、練習場所、持ち物をご案内します。</p>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-4 py-10 space-y-10">
+        <!-- Schedule Cards: Boys & Girls -->
+        <div class="grid md:grid-cols-2 gap-6">
+          <!-- Boys -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="bg-tealbrand-600 text-white px-6 py-4 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="shield" class="w-5 h-5 text-court-400"></i>
+                <h2 class="text-lg font-extrabold">男子チーム 練習時間（目安）</h2>
+              </div>
+              <span class="text-xs bg-white/15 px-2.5 py-1 rounded-full font-semibold">1〜6年生</span>
+            </div>
+            <div class="p-6 space-y-3 text-sm">
+              <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+                <span class="font-bold text-slate-800">月曜日</span>
+                <span class="font-semibold text-tealbrand-700" data-editable="boys-mon">17:00〜18:00</span>
+              </div>
+              <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+                <span class="font-bold text-slate-800">水曜日</span>
+                <span class="font-semibold text-tealbrand-700" data-editable="boys-wed">17:00〜19:00</span>
+              </div>
+              <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+                <span class="font-bold text-slate-800">金曜日</span>
+                <span class="font-semibold text-tealbrand-700" data-editable="boys-fri">17:00〜19:00</span>
+              </div>
+              <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+                <span class="font-bold text-slate-800">土曜日</span>
+                <span class="font-semibold text-tealbrand-700" data-editable="boys-sat">9:30〜12:30（行事により変動あり）</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-slate-800">日曜日</span>
+                <span class="font-semibold text-slate-600" data-editable="boys-sun">大会・練習試合・休み等</span>
+              </div>
+              <p class="text-xs text-slate-500 pt-2 leading-relaxed" data-editable="boys-note">
+                ※男子・女子はそれぞれ別の時間帯で練習しています（合同練習はありません）。祝日の有無や土曜日の時間変更は毎月の予定表でお知らせします。
+              </p>
+            </div>
+          </div>
+
+          <!-- Girls -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="bg-girls-600 text-white px-6 py-4 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="star" class="w-5 h-5 text-white"></i>
+                <h2 class="text-lg font-extrabold">女子チーム 練習時間（目安）</h2>
+              </div>
+              <span class="text-xs bg-white/20 px-2.5 py-1 rounded-full font-semibold">1〜6年生</span>
+            </div>
+            <div class="p-6 space-y-3 text-sm">
+              <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+                <span class="font-bold text-slate-800">月曜日</span>
+                <span class="font-semibold text-girls-600" data-editable="girls-mon">18:00〜19:00</span>
+              </div>
+              <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+                <span class="font-bold text-slate-800">木曜日</span>
+                <span class="font-semibold text-girls-600" data-editable="girls-thu">17:00〜19:00</span>
+              </div>
+              <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+                <span class="font-bold text-slate-800">金曜日</span>
+                <span class="font-semibold text-girls-600" data-editable="girls-fri">17:00〜19:00</span>
+              </div>
+              <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+                <span class="font-bold text-slate-800">土曜日</span>
+                <span class="font-semibold text-girls-600" data-editable="girls-sat">13:00〜16:00（行事により変動あり）</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-slate-800">日曜日</span>
+                <span class="font-semibold text-slate-600" data-editable="girls-sun">大会・練習試合・休み等</span>
+              </div>
+              <p class="text-xs text-slate-500 pt-2 leading-relaxed" data-editable="girls-note">
+                ※男子・女子はそれぞれ別の時間帯で練習しています（合同練習はありません）。低学年やご家庭の都合に合わせて、無理のない曜日からの参加もご相談いただけます。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Locations & Belongings -->
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <h2 class="text-lg font-extrabold text-tealbrand-800 flex items-center gap-2">
+              <i data-lucide="map-pin" class="w-5 h-5 text-court-500"></i>
+              <span>主な練習場所</span>
+            </h2>
+            <div class="space-y-3 text-sm">
+              <div class="p-4 rounded-xl bg-tealbrand-50/70 border border-tealbrand-100">
+                <div class="font-bold text-tealbrand-800" data-editable="loc-1-name">呉市立 白岳小学校 体育館（メイン会場）</div>
+                <p class="text-slate-600 text-xs mt-1" data-editable="loc-1-addr">広島県呉市広白岳地域（詳しい集合場所・駐車位置は体験申込時にご案内します）</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-bold text-slate-800" data-editable="loc-2-name">オークアリーナ（呉市総合体育館）ほか</div>
+                <p class="text-slate-600 text-xs mt-1" data-editable="loc-2-addr">大会や合同練習などの際に使用することがあります。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <h2 class="text-lg font-extrabold text-tealbrand-800 flex items-center gap-2">
+              <i data-lucide="backpack" class="w-5 h-5 text-court-500"></i>
+              <span>体験時の持ち物・費用について</span>
+            </h2>
+            <ul class="space-y-2.5 text-sm text-slate-700">
+              <li class="flex items-start gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-court-500 mt-0.5 shrink-0"></i>
+                <span data-editable="item-1"><strong>服装：</strong>動きやすい服（体操服やTシャツ・短パン等）</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-court-500 mt-0.5 shrink-0"></i>
+                <span data-editable="item-2"><strong>シューズ：</strong>室内履き（最初は学校の上履きや運動靴でOK！）</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-court-500 mt-0.5 shrink-0"></i>
+                <span data-editable="item-3"><strong>飲み物・タオル：</strong>多めの水分と汗拭きタオル</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-court-500 mt-0.5 shrink-0"></i>
+                <span data-editable="item-4"><strong>ボール：</strong>体験時はチームのボールをお貸しします（5号球）</span>
+              </li>
+            </ul>
+            <div class="p-3.5 rounded-xl bg-orange-50 border border-orange-200 text-xs text-slate-700 leading-relaxed" data-editable="fee-note">
+              <strong>部費・保護者当番について：</strong>月謝（部費）やスポーツ保険料、体育館の開け閉め当番（兄弟配慮・無理のないシフト調整あり）などの詳細は、見学・体験時やお問い合わせの際にお気軽にご質問ください。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: RECRUIT (1-5年生) ==================== -->
+    <section id="page-recruit" class="page-panel">
+      <div class="bg-gradient-to-r from-tealbrand-700 to-tealbrand-600 text-white py-10 px-4">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-court-500 text-white text-xs font-bold">NEW MEMBERS</span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold mt-2">新入部員募集（小学1年生〜5年生 男女）</h1>
+            <p class="text-tealbrand-100 text-sm mt-1" data-editable="recruit-lead">運動が得意な子も、これから好きになりたい子も大歓迎！</p>
+          </div>
+          <button type="button" data-nav="contact" class="px-5 py-3 rounded-xl bg-court-500 hover:bg-court-600 text-white font-bold text-sm shadow-md shrink-0">
+            無料体験に申し込む →
+          </button>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-4 py-10 space-y-12">
+        <!-- Grade-by-Grade Support -->
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-tealbrand-800 mb-6 text-center">学年別サポート＆ステップアップ</h2>
+          <div class="grid md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col">
+              <div class="h-28 bg-gradient-to-br from-orange-500 to-amber-400 p-5 flex items-center justify-between text-white">
+                <div>
+                  <span class="text-xs font-bold bg-white/20 px-2.5 py-0.5 rounded-full">STEP 01</span>
+                  <div class="text-xl font-black mt-1.5">小学1・2年生</div>
+                </div>
+                <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center">
+                  <i data-lucide="smile" class="w-8 h-8 text-white"></i>
+                </div>
+              </div>
+              <div class="p-5 flex-1 flex flex-col">
+                <h3 class="text-lg font-extrabold text-slate-900 mb-2" data-editable="g1-title">まずは「楽しい！」から</h3>
+                <p class="text-sm text-slate-600 leading-relaxed" data-editable="g1-desc">
+                  ボールに慣れる遊びや鬼ごっこ感覚のステップワークからスタート。運動の基礎体力を楽しく身につけます。
+                </p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col">
+              <div class="h-28 bg-gradient-to-br from-tealbrand-600 to-tealbrand-500 p-5 flex items-center justify-between text-white">
+                <div>
+                  <span class="text-xs font-bold bg-white/20 px-2.5 py-0.5 rounded-full">STEP 02</span>
+                  <div class="text-xl font-black mt-1.5">小学3・4年生</div>
+                </div>
+                <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center">
+                  <i data-lucide="zap" class="w-8 h-8 text-white"></i>
+                </div>
+              </div>
+              <div class="p-5 flex-1 flex flex-col">
+                <h3 class="text-lg font-extrabold text-slate-900 mb-2" data-editable="g2-title">基礎技術とルールを習得</h3>
+                <p class="text-sm text-slate-600 leading-relaxed" data-editable="g2-desc">
+                  シュート・パス・ディフェンスの基本を学びます。4年生以下大会（U10フレッシュ・ぶんぶんカップ）での試合経験も積めます！
+                </p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col">
+              <div class="h-28 bg-gradient-to-br from-girls-600 to-[#8a1242] p-5 flex items-center justify-between text-white">
+                <div>
+                  <span class="text-xs font-bold bg-white/20 px-2.5 py-0.5 rounded-full">STEP 03</span>
+                  <div class="text-xl font-black mt-1.5">小学5年生</div>
+                </div>
+                <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center">
+                  <i data-lucide="flame" class="w-8 h-8 text-white"></i>
+                </div>
+              </div>
+              <div class="p-5 flex-1 flex flex-col">
+                <h3 class="text-lg font-extrabold text-slate-900 mb-2" data-editable="g3-title">試合で活躍＆次の主役へ</h3>
+                <p class="text-sm text-slate-600 leading-relaxed" data-editable="g3-desc">
+                  5年生から始める子もたくさんいます！スピードや体格を活かした実践練習に加え、2月の「くれしんカップ（5年生大会）」を目指します。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Steps to Join -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <h2 class="text-xl font-extrabold text-tealbrand-800 mb-6 text-center">入部までの3ステップ</h2>
+          <div class="grid md:grid-cols-3 gap-6">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-tealbrand-600 text-white font-extrabold flex items-center justify-center shrink-0">1</div>
+              <div>
+                <h3 class="font-bold text-slate-900">フォームから体験申込</h3>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed" data-editable="step-1-desc">「体験・見学申込」ページにあるGoogleフォームまたは公式LINEからご連絡ください。見学のみもOKです。</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-court-500 text-white font-extrabold flex items-center justify-center shrink-0">2</div>
+              <div>
+                <h3 class="font-bold text-slate-900">体育館で無料体験！</h3>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed" data-editable="step-2-desc">動きやすい服装・上履き・水筒を持って白岳小学校体育館へ。何度でも体験して雰囲気を確かめられます。</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-tealbrand-600 text-white font-extrabold flex items-center justify-center shrink-0">3</div>
+              <div>
+                <h3 class="font-bold text-slate-900">納得してから入部</h3>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed" data-editable="step-3-desc">お子様が「やってみたい！」と思ったら正式入部。保護者向けのルールや持ち物も丁寧にご案内します。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ -->
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-extrabold text-tealbrand-800">よくある質問（保護者の方へ）</h2>
+            <button type="button" id="add-faq-btn" class="edit-only text-xs font-bold bg-court-500 hover:bg-court-600 text-white px-3 py-1.5 rounded-lg items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>質問を追加</span>
+            </button>
+          </div>
+          <div id="faq-list" class="space-y-3">
+            <div class="faq-item bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="font-bold text-tealbrand-800 text-sm sm:text-base" data-editable="faq-q-1">Q. まったくの初心者・運動が苦手でも大丈夫ですか？</div>
+                <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+              </div>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed" data-editable="faq-a-1">A. はい、大歓迎です！現在の部員もほとんどが未経験からのスタートです。まずは楽しく体を動かすことから始めます。</p>
+            </div>
+            <div class="faq-item bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="font-bold text-tealbrand-800 text-sm sm:text-base" data-editable="faq-q-2">Q. 白岳小学校以外の学校に通っていても入部できますか？</div>
+                <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+              </div>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed" data-editable="faq-a-2">A. はい、他小学校からの参加も大歓迎です！近隣の小学校から通っている仲間も一緒に楽しく活動しています。</p>
+            </div>
+            <div class="faq-item bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="font-bold text-tealbrand-800 text-sm sm:text-base" data-editable="faq-q-4">Q. 保護者の当番（開け閉めや送迎）は大変ですか？</div>
+                <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+              </div>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed" data-editable="faq-a-4">A. 毎月の事前アンケートでご都合の悪い日（NG日）を伺い、無理のない範囲で分担しています。兄弟がいるご家庭の配慮や、初めての方向けのサポート体制も整えています。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: RECORDS & ANNUAL SCHEDULE ==================== -->
+    <section id="page-records" class="page-panel">
+      <div class="bg-tealbrand-700 text-white py-10 px-4">
+        <div class="max-w-6xl mx-auto">
+          <span class="text-xs font-bold text-court-400 tracking-widest uppercase">RECORDS &amp; SCHEDULE</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">最近の成績・過去の大会履歴・年間予定</h1>
+          <p class="text-tealbrand-100 text-sm mt-2">白岳ミニバス教室のこれまでのあゆみと、1年間の主な大会スケジュールです。</p>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-4 py-10 space-y-12">
+        <!-- Recent Results & Past Major Tournaments -->
+        <div class="grid lg:grid-cols-2 gap-8">
+          <!-- Recent Results (2026年度) -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-lg sm:text-xl font-extrabold text-tealbrand-800 flex items-center gap-2">
+                <i data-lucide="award" class="w-5 h-5 text-court-500"></i>
+                <span>2026年度の主な成績</span>
+              </h2>
+              <button type="button" id="add-recent-btn" class="edit-only text-xs font-bold bg-court-500 text-white px-2.5 py-1 rounded-lg items-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>追加</span>
+              </button>
+            </div>
+            <div id="recent-list" class="space-y-4">
+              <!-- 12/5-6 県大会 -->
+              <div class="record-row p-4 rounded-2xl bg-gradient-to-br from-tealbrand-50 to-white border-2 border-tealbrand-200 shadow-sm">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold text-tealbrand-700" data-editable="rec-year-1">2026年12月5日・6日</div>
+                    <div class="font-extrabold text-slate-900 text-sm sm:text-base mt-0.5" data-editable="rec-title-1">広島県民共済カップ 第52回 広島県ミニバスケットボール大会（全国大会県予選）</div>
+                  </div>
+                  <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+                </div>
+                <div class="mt-3 space-y-2">
+                  <div class="flex flex-wrap items-center gap-2.5 bg-white rounded-xl p-2.5 border border-tealbrand-100">
+                    <span class="px-2.5 py-1 rounded-lg bg-tealbrand-600 text-white text-xs font-bold">男子</span>
+                    <span class="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 text-base font-black tracking-tight shadow-sm" data-editable="rec-rank-1b">第3位</span>
+                    <span class="text-xs font-bold text-tealbrand-800" data-editable="rec-detail-1">中国大会 出場決定！（準決勝 44-47 樹徳／3位決定戦 36-35 CAMEL）</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 10/31-11/1 西田杯 -->
+              <div class="record-row p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold text-slate-500" data-editable="rec-year-2">2026年10月31日・11月1日</div>
+                    <div class="font-extrabold text-slate-900 text-sm sm:text-base mt-0.5" data-editable="rec-title-2">第37回 西田杯記念 呉ミニバスケットボール交歓大会（オークアリーナ）</div>
+                  </div>
+                  <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+                </div>
+                <div class="mt-3 grid sm:grid-cols-2 gap-2">
+                  <div class="flex items-center gap-2.5 bg-white rounded-xl p-2.5 border border-slate-200">
+                    <span class="px-2.5 py-1 rounded-lg bg-tealbrand-600 text-white text-xs font-bold shrink-0">男子</span>
+                    <span class="px-3 py-1 rounded-lg bg-slate-200 text-slate-900 text-base font-black shrink-0" data-editable="rec-rank-2b">準優勝（第2位）</span>
+                  </div>
+                  <div class="flex items-center gap-2.5 bg-white rounded-xl p-2.5 border border-slate-200">
+                    <span class="px-2.5 py-1 rounded-lg bg-girls-600 text-white text-xs font-bold shrink-0">女子</span>
+                    <span class="px-3 py-1 rounded-lg bg-girls-100 text-girls-600 text-base font-black shrink-0" data-editable="rec-rank-2g">第5位</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 6/13-14 ひろぎんカップ -->
+              <div class="record-row p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold text-slate-500" data-editable="rec-year-3">2026年6月13日・14日</div>
+                    <div class="font-extrabold text-slate-900 text-sm sm:text-base mt-0.5" data-editable="rec-title-3">ひろぎんカップ（全関西ミニバスケットボール交歓大会 呉地区予選）</div>
+                  </div>
+                  <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+                </div>
+                <div class="mt-3 grid sm:grid-cols-2 gap-2">
+                  <div class="flex items-center gap-2.5 bg-white rounded-xl p-2.5 border border-slate-200">
+                    <span class="px-2.5 py-1 rounded-lg bg-tealbrand-600 text-white text-xs font-bold shrink-0">男子</span>
+                    <span class="px-3 py-1 rounded-lg bg-amber-100 text-amber-900 text-base font-black shrink-0" data-editable="rec-rank-3b">第3位</span>
+                  </div>
+                  <div class="flex items-center gap-2.5 bg-white rounded-xl p-2.5 border border-slate-200">
+                    <span class="px-2.5 py-1 rounded-lg bg-girls-600 text-white text-xs font-bold shrink-0">女子</span>
+                    <span class="px-3 py-1 rounded-lg bg-girls-100 text-girls-600 text-base font-black shrink-0" data-editable="rec-rank-3g">第5位</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Past Major Tournament History (全国大会・中国大会のみ) -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-lg sm:text-xl font-extrabold text-tealbrand-800 flex items-center gap-2">
+                <i data-lucide="trophy" class="w-5 h-5 text-court-500"></i>
+                <span>全国大会・中国大会の出場履歴</span>
+              </h2>
+              <button type="button" id="add-history-btn" class="edit-only text-xs font-bold bg-court-500 text-white px-2.5 py-1 rounded-lg items-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>追加</span>
+              </button>
+            </div>
+            <div id="history-list" class="space-y-3">
+              <div class="history-row p-3.5 rounded-xl bg-tealbrand-50 border-2 border-tealbrand-300 flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-1.5 mb-1">
+                    <span class="inline-block px-2 py-0.5 rounded bg-tealbrand-600 text-white text-[11px] font-bold" data-editable="hist-badge-0">中国大会 出場予定</span>
+                    <span class="inline-block px-2 py-0.5 rounded bg-slate-800 text-white text-[11px] font-bold">男子</span>
+                  </div>
+                  <div class="font-bold text-slate-900 text-sm" data-editable="hist-title-0">第46回 中国ミニバスケットボール大会（2027年2月・山口県開催）</div>
+                  <div class="text-xs text-slate-700 mt-0.5" data-editable="hist-detail-0">2026年度 広島県大会 第3位により出場予定</div>
+                </div>
+                <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+              </div>
+              <div class="history-row p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-1.5 mb-1">
+                    <span class="inline-block px-2 py-0.5 rounded bg-tealbrand-600 text-white text-[11px] font-bold" data-editable="hist-badge-c1">中国大会出場</span>
+                    <span class="inline-block px-2 py-0.5 rounded bg-slate-800 text-white text-[11px] font-bold">男子</span>
+                  </div>
+                  <div class="font-bold text-slate-900 text-sm" data-editable="hist-title-c1">第42回 中国ミニバスケットボール大会（令和4・2022年度・広島大会）</div>
+                  <div class="text-xs text-slate-600 mt-0.5" data-editable="hist-detail-c1">広島県代表として中国大会出場</div>
+                </div>
+                <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+              </div>
+              <div class="history-row p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-1.5 mb-1">
+                    <span class="inline-block px-2 py-0.5 rounded bg-court-500 text-white text-[11px] font-bold" data-editable="hist-badge-1">全国大会出場</span>
+                    <span class="inline-block px-2 py-0.5 rounded bg-girls-600 text-white text-[11px] font-bold">女子</span>
+                  </div>
+                  <div class="font-bold text-slate-900 text-sm" data-editable="hist-title-1">第38回 全国ミニバスケットボール大会（平成18・2006年度）</div>
+                  <div class="text-xs text-slate-600 mt-0.5" data-editable="hist-detail-1">広島県代表として全国大会出場</div>
+                </div>
+                <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+              </div>
+              <div class="history-row p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-1.5 mb-1">
+                    <span class="inline-block px-2 py-0.5 rounded bg-tealbrand-600 text-white text-[11px] font-bold" data-editable="hist-badge-c2">中国大会出場</span>
+                    <span class="inline-block px-2 py-0.5 rounded bg-girls-600 text-white text-[11px] font-bold">女子</span>
+                  </div>
+                  <div class="font-bold text-slate-900 text-sm" data-editable="hist-title-c2">第24回 中国ミニバスケットボール交歓大会（平成16・2004年度・鳥取開催）</div>
+                  <div class="text-xs text-slate-600 mt-0.5" data-editable="hist-detail-c2">広島県大会 準優勝により中国大会出場</div>
+                </div>
+                <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+              </div>
+              <div class="history-row p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-1.5 mb-1">
+                    <span class="inline-block px-2 py-0.5 rounded bg-tealbrand-600 text-white text-[11px] font-bold" data-editable="hist-badge-2">全国大会出場</span>
+                    <span class="inline-block px-2 py-0.5 rounded bg-slate-800 text-white text-[11px] font-bold">男子</span>
+                  </div>
+                  <div class="font-bold text-slate-900 text-sm" data-editable="hist-title-2">第32回 全国ミニバスケットボール大会（平成12・2000年度）</div>
+                  <div class="text-xs text-slate-600 mt-0.5" data-editable="hist-detail-2">広島県代表として全国大会出場</div>
+                </div>
+                <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+              </div>
+              <div class="history-row p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-1.5 mb-1">
+                    <span class="inline-block px-2 py-0.5 rounded bg-court-500 text-white text-[11px] font-bold" data-editable="hist-badge-3">全国大会出場</span>
+                    <span class="inline-block px-2 py-0.5 rounded bg-girls-600 text-white text-[11px] font-bold">女子</span>
+                  </div>
+                  <div class="font-bold text-slate-900 text-sm" data-editable="hist-title-3">第31回 全国ミニバスケットボール大会（平成11・1999年度）</div>
+                  <div class="text-xs text-slate-600 mt-0.5" data-editable="hist-detail-3">広島県代表として全国大会出場</div>
+                </div>
+                <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Annual Schedule -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div>
+              <h2 class="text-xl font-extrabold text-tealbrand-800 flex items-center gap-2">
+                <i data-lucide="calendar-days" class="w-5 h-5 text-court-500"></i>
+                <span>大まかな年間スケジュール</span>
+              </h2>
+              <p class="text-xs text-slate-500 mt-1">※11月〜2月は後期リーグ戦も並行して行われます。</p>
+            </div>
+            <button type="button" id="add-schedule-btn" class="edit-only text-xs font-bold bg-court-500 text-white px-3 py-1.5 rounded-lg items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>月を追加</span>
+            </button>
+          </div>
+
+          <div id="schedule-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <div class="sched-row p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded bg-tealbrand-600 text-white text-xs font-bold" data-editable="sch-m-1">4月・5月</span>
+                <div class="font-bold text-slate-800 text-sm mt-1.5" data-editable="sch-t-1">前期リーグ戦</div>
+              </div>
+              <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+            </div>
+            <div class="sched-row p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded bg-tealbrand-600 text-white text-xs font-bold" data-editable="sch-m-2">6月</span>
+                <div class="font-bold text-slate-800 text-sm mt-1.5" data-editable="sch-t-2">ひろぎんカップ</div>
+              </div>
+              <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+            </div>
+            <div class="sched-row p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded bg-tealbrand-600 text-white text-xs font-bold" data-editable="sch-m-3">7月</span>
+                <div class="font-bold text-slate-800 text-sm mt-1.5" data-editable="sch-t-3">県大会（全関西予選）、4年生以下大会（U10フレッシュバスケ）</div>
+              </div>
+              <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+            </div>
+            <div class="sched-row p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded bg-court-500 text-white text-xs font-bold" data-editable="sch-m-4">8月</span>
+                <div class="font-bold text-slate-800 text-sm mt-1.5" data-editable="sch-t-4">全関西交歓大会、ローズカップ</div>
+              </div>
+              <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+            </div>
+            <div class="sched-row p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded bg-tealbrand-600 text-white text-xs font-bold" data-editable="sch-m-5">9月・10月</span>
+                <div class="font-bold text-slate-800 text-sm mt-1.5" data-editable="sch-t-5">カップ戦、練習試合等</div>
+              </div>
+              <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+            </div>
+            <div class="sched-row p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded bg-court-500 text-white text-xs font-bold" data-editable="sch-m-6">11月</span>
+                <div class="font-bold text-slate-800 text-sm mt-1.5" data-editable="sch-t-6">西田杯（全国大会予選）、後期リーグ戦開始</div>
+              </div>
+              <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+            </div>
+            <div class="sched-row p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded bg-court-500 text-white text-xs font-bold" data-editable="sch-m-7">12月</span>
+                <div class="font-bold text-slate-800 text-sm mt-1.5" data-editable="sch-t-7">県大会（全国大会予選）、後期リーグ戦</div>
+              </div>
+              <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+            </div>
+            <div class="sched-row p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded bg-tealbrand-600 text-white text-xs font-bold" data-editable="sch-m-8">1月</span>
+                <div class="font-bold text-slate-800 text-sm mt-1.5" data-editable="sch-t-8">4年生以下大会（ぶんぶんカップ）、後期リーグ戦</div>
+              </div>
+              <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+            </div>
+            <div class="sched-row p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded bg-tealbrand-600 text-white text-xs font-bold" data-editable="sch-m-9">2月</span>
+                <div class="font-bold text-slate-800 text-sm mt-1.5" data-editable="sch-t-9">5年生大会（くれしんカップ）、中国大会、後期リーグ戦</div>
+              </div>
+              <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+            </div>
+            <div class="sched-row p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded bg-court-500 text-white text-xs font-bold" data-editable="sch-m-10">3月</span>
+                <div class="font-bold text-slate-800 text-sm mt-1.5" data-editable="sch-t-10">全国大会・卒団イベント</div>
+              </div>
+              <button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 6: CONTACT / TRIAL ==================== -->
+    <section id="page-contact" class="page-panel">
+      <div class="bg-tealbrand-700 text-white py-10 px-4">
+        <div class="max-w-6xl mx-auto">
+          <span class="text-xs font-bold text-court-400 tracking-widest uppercase">TRIAL &amp; CONTACT</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">無料体験・見学のお申し込み</h1>
+          <p class="text-tealbrand-100 text-sm mt-2" data-editable="contact-lead">「まずは見学だけしてみたい」「持ち物を確認したい」など、お気軽にお問い合わせください。</p>
+        </div>
+      </div>
+
+      <div class="max-w-5xl mx-auto px-4 py-10 space-y-8">
+        <div class="grid md:grid-cols-2 gap-6">
+          <!-- Method 1: Google Form -->
+          <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between space-y-5">
+            <div class="space-y-3">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-tealbrand-50 text-tealbrand-700 text-xs font-bold">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+                <span>連絡方法 1</span>
+              </div>
+              <h2 class="text-xl font-extrabold text-tealbrand-800" data-editable="contact-form-title">Googleフォームから申し込む</h2>
+              <p class="text-sm text-slate-600 leading-relaxed" data-editable="contact-form-desc">
+                体験・見学のお申し込みやご質問は、以下のGoogleフォームから24時間いつでも送信いただけます。必要事項を入力のうえ送信してください。
+              </p>
+            </div>
+            <div>
+              <a href="https://forms.gle/vv5ppqeMJzqBiuJE8" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-5 rounded-xl bg-court-500 hover:bg-court-600 text-white font-bold text-sm sm:text-base shadow-md transition inline-flex items-center justify-center gap-2">
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+                <span>Googleフォームを開く</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Method 2: Official LINE -->
+          <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between space-y-5">
+            <div class="space-y-3">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                <span>連絡方法 2</span>
+              </div>
+              <h2 class="text-xl font-extrabold text-tealbrand-800" data-editable="contact-line-title">公式LINEから連絡する</h2>
+              <p class="text-sm text-slate-600 leading-relaxed" data-editable="contact-line-desc">
+                スマホから気軽にやり取りしたい方は、公式LINEの「友だち追加」からメッセージをお送りください。練習日の確認やちょっとしたご質問も歓迎です！
+              </p>
+            </div>
+            <div class="pt-1 flex flex-col items-start gap-2">
+              <a href="https://lin.ee/RLgf0CU" target="_blank" rel="noopener noreferrer" class="inline-block hover:opacity-90 transition">
+                <img src="https://scdn.line-apps.com/n/line_add_friends/btn/ja.png" alt="友だち追加" height="36" border="0" style="height:36px;">
+              </a>
+              <span class="text-xs text-slate-500">※ボタンを押すとLINEアプリが開きます</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Helpful reminder for trial -->
+        <div class="bg-tealbrand-50 rounded-2xl p-6 border border-tealbrand-100">
+          <h3 class="text-sm sm:text-base font-extrabold text-tealbrand-800 mb-2">ご連絡の際にお伝えいただくとスムーズな項目</h3>
+          <ul class="grid sm:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-700">
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-court-500 shrink-0"></i><span>お子様の学年（1〜5年生）・性別（男子／女子）</span></li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-court-500 shrink-0"></i><span>通われている小学校名</span></li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-court-500 shrink-0"></i><span>体験または見学のご希望日</span></li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-court-500 shrink-0"></i><span>気になる点やご質問（任意）</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-tealbrand-900 text-tealbrand-100 py-8 px-4 mt-12">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div>
+        <div class="font-bold text-white text-sm" data-editable="footer-name">白岳ミニバスケットボール教室</div>
+        <div class="mt-1 text-tealbrand-200" data-editable="footer-sub">広島県呉市・小学1〜5年生 男女部員募集中</div>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <button type="button" data-nav="home" class="hover:text-white transition">ホーム</button>
+        <button type="button" data-nav="practice" class="hover:text-white transition">練習・案内</button>
+        <button type="button" data-nav="recruit" class="hover:text-white transition">部員募集</button>
+        <button type="button" data-nav="records" class="hover:text-white transition">成績・予定</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Admin / Easy-Edit Toolbar (管理者認証後のみ表示) -->
+  <div id="admin-dock" class="hidden fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2">
+    <div id="admin-panel" class="hidden bg-white border border-slate-200 shadow-2xl rounded-2xl p-4 w-72 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <span class="text-xs font-extrabold text-tealbrand-800 flex items-center gap-1.5">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-court-500"></i>
+          <span>管理者編集メニュー</span>
+        </span>
+        <button type="button" id="close-admin-panel" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-[11px] text-slate-600 leading-relaxed">
+        編集モードをONにすると、お知らせ・練習時間・成績・Q&Aなどの文字を直接書き換えたり、項目を追加・削除できます。
+      </p>
+      <button type="button" id="toggle-edit-btn" class="w-full py-2.5 px-3 rounded-xl bg-tealbrand-600 hover:bg-tealbrand-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+        <span id="toggle-edit-label">編集モードをONにする</span>
+      </button>
+      <button type="button" id="export-html-btn" class="w-full py-2.5 px-3 rounded-xl bg-court-500 hover:bg-court-600 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+        <span>公開用HTMLを保存 (index.html)</span>
+      </button>
+    </div>
+
+    <button type="button" id="admin-fab" class="px-4 py-3 rounded-full bg-slate-900 hover:bg-tealbrand-700 text-white text-xs font-bold shadow-xl flex items-center gap-2 transition">
+      <i data-lucide="pencil-ruler" class="w-4 h-4 text-court-400"></i>
+      <span>管理者編集</span>
+    </button>
   </div>
-</div>
 
-<script>
-  // コート設定 (FIBA規格比率 28m x 15m)
-  const COURT_RATIO = 28 / 15;
-  let stageW = 0;
-  let stageH = 0;
+  <!-- Admin Passcode Modal -->
+  <div id="admin-auth-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="admin-auth-form" class="bg-white rounded-2xl max-w-xs w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-tealbrand-800">管理者認証</h3>
+        <button type="button" id="close-auth-modal" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div>
+        <label for="admin-pass-input" class="block text-xs font-bold text-slate-600 mb-1.5">管理者パスコードを入力してください</label>
+        <input id="admin-pass-input" type="password" autocomplete="off" placeholder="パスコード" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-tealbrand-500">
+        <p id="admin-auth-err" class="hidden text-xs text-red-600 font-bold mt-1.5">パスコードが違います</p>
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-tealbrand-600 hover:bg-tealbrand-700 text-white text-xs font-bold">認証して編集メニューを開く</button>
+    </form>
+  </div>
 
-  const courtStage = document.getElementById('court-stage');
-  const courtWrapper = document.getElementById('court-wrapper');
-  const bgCanvas = document.getElementById('bg-canvas');
-  const drawCanvas = document.getElementById('draw-canvas');
-  const pieceCanvas = document.getElementById('piece-canvas');
 
-  const bgCtx = bgCanvas.getContext('2d');
-  const drawCtx = drawCanvas.getContext('2d');
-  const pieceCtx = pieceCanvas.getContext('2d');
 
-  // モード・描画状態
-  let currentMode = 'move'; // 'move', 'draw', 'erase'
-  let penColor = '#ef4444';
-  let lineType = 'arrow-solid'; // 'arrow-solid', 'arrow-dash', 'solid', 'dash'
-  let drawings = [];
-  let currentStroke = null;
 
- // 初期配置定義（割合 0.0〜1.0）
-  const defaultPositions = [
-    // 赤チーム
-    { id: 'r1', team: 'red', num: '1', x: 0.338, y: 0.420 },
-    { id: 'r2', team: 'red', num: '2', x: 0.205, y: 0.252 },
-    { id: 'r3', team: 'red', num: '3', x: 0.254, y: 0.710 },
-    { id: 'r4', team: 'red', num: '4', x: 0.165, y: 0.810 },
-    { id: 'r5', team: 'red', num: '5', x: 0.170, y: 0.575 },
-    // 青チーム
-    { id: 'b1', team: 'blue', num: '1', x: 0.405, y: 0.410 },
-    { id: 'b2', team: 'blue', num: '2', x: 0.228, y: 0.095 },
-    { id: 'b3', team: 'blue', num: '3', x: 0.268, y: 0.885 },
-    { id: 'b4', team: 'blue', num: '4', x: 0.133, y: 0.940 },
-    { id: 'b5', team: 'blue', num: '5', x: 0.152, y: 0.705 },
-    // ボール
-    { id: 'ball', team: 'ball', num: '', x: 0.380, y: 0.360 }
-  ];
 
-  let pieces = JSON.parse(JSON.stringify(defaultPositions));
-  let draggingPiece = null;
-  let selectedPiece = null;
-  let dragOffset = { x: 0, y: 0 };
-  let lastTapTime = 0;
-  let lastTapTarget = null;
-  let remoteDragStart = null;
 
-  // 画面リサイズとフィット計算
-  function resizeStage() {
-    const wrapW = courtWrapper.clientWidth;
-    const wrapH = courtWrapper.clientHeight;
-    if (wrapW <= 0 || wrapH <= 0) return;
 
-    let targetW = wrapW;
-    let targetH = targetW / COURT_RATIO;
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg"></div>
 
-    if (targetH > wrapH) {
-      targetH = wrapH;
-      targetW = targetH * COURT_RATIO;
-    }
+  <script>
+    (function () {
+      const STORAGE_KEY = 'shiratake_minibas_edits_v1';
+      let isEditMode = false;
 
-    stageW = Math.floor(targetW);
-    stageH = Math.floor(targetH);
-
-    courtStage.style.width = stageW + 'px';
-    courtStage.style.height = stageH + 'px';
-
-    const dpr = window.devicePixelRatio || 1;
-    [bgCanvas, drawCanvas, pieceCanvas].forEach(cnv => {
-      cnv.width = stageW * dpr;
-      cnv.height = stageH * dpr;
-      cnv.style.width = stageW + 'px';
-      cnv.style.height = stageH + 'px';
-    });
-
-    bgCtx.scale(dpr, dpr);
-    drawCtx.scale(dpr, dpr);
-    pieceCtx.scale(dpr, dpr);
-
-    drawCourt();
-    redrawDrawings();
-    drawPieces();
-  }
-
-  // コート描画（床：薄黄色、線：黒）
-  function drawCourt() {
-    bgCtx.clearRect(0, 0, stageW, stageH);
-    bgCtx.fillStyle = '#fff099';
-    bgCtx.fillRect(0, 0, stageW, stageH);
-
-    bgCtx.strokeStyle = '#000000';
-    bgCtx.lineWidth = Math.max(2, stageW * 0.0035);
-    bgCtx.lineCap = 'round';
-    bgCtx.lineJoin = 'round';
-
-    const w = stageW;
-    const h = stageH;
-
-    // 外枠 & センターライン
-    bgCtx.strokeRect(0, 0, w, h);
-    bgCtx.beginPath();
-    bgCtx.moveTo(w / 2, 0);
-    bgCtx.lineTo(w / 2, h);
-    bgCtx.stroke();
-
-    // センターサークル
-    const centerR = h * 0.125;
-    bgCtx.beginPath();
-    bgCtx.arc(w / 2, h / 2, centerR, 0, Math.PI * 2);
-    bgCtx.stroke();
-
-    // 制限区域 & 3Pライン描画
-    drawCourtSide(0, 1);
-    drawCourtSide(w, -1);
-  }
-
-  function drawCourtSide(baseX, dir) {
-    const w = stageW;
-    const h = stageH;
-    const keyW = w * 0.20;
-    const keyH = h * 0.33;
-    const keyTop = (h - keyH) / 2;
-
-    // ペイントエリア
-    bgCtx.fillStyle = '#fde047';
-    bgCtx.fillRect(dir === 1 ? 0 : w - keyW, keyTop, keyW, keyH);
-    bgCtx.strokeRect(dir === 1 ? 0 : w - keyW, keyTop, keyW, keyH);
-
-    // フリースローサークル
-    const ftCenterX = baseX + dir * keyW;
-    const ftCenterY = h / 2;
-    const ftRadius = h * 0.125;
-
-    bgCtx.beginPath();
-    bgCtx.arc(ftCenterX, ftCenterY, ftRadius, -Math.PI / 2, Math.PI / 2, dir === 1 ? false : true);
-    bgCtx.stroke();
-
-    // バックボード & ゴール
-    const backboardX = baseX + dir * (w * 0.04);
-    const ringX = baseX + dir * (w * 0.055);
-    bgCtx.lineWidth = Math.max(3, w * 0.005);
-    bgCtx.beginPath();
-    bgCtx.moveTo(backboardX, h / 2 - h * 0.06);
-    bgCtx.lineTo(backboardX, h / 2 + h * 0.06);
-    bgCtx.stroke();
-
-    bgCtx.lineWidth = Math.max(2, w * 0.003);
-    bgCtx.strokeStyle = '#ea580c';
-    bgCtx.beginPath();
-    bgCtx.arc(ringX, h / 2, h * 0.022, 0, Math.PI * 2);
-    bgCtx.stroke();
-    bgCtx.strokeStyle = '#000000';
-
-    // 3Pライン
-    const threeRadius = w * 0.24;
-    const cornerY = h * 0.09;
-    const cornerStraightX = baseX + dir * Math.sqrt(Math.max(0, Math.pow(threeRadius, 2) - Math.pow(h / 2 - cornerY, 2)));
-
-    bgCtx.beginPath();
-    bgCtx.moveTo(baseX, cornerY);
-    bgCtx.lineTo(cornerStraightX, cornerY);
-
-    const startAngle = dir === 1 ? -Math.asin((h / 2 - cornerY) / threeRadius) : Math.PI + Math.asin((h / 2 - cornerY) / threeRadius);
-    const endAngle = dir === 1 ? Math.asin((h / 2 - cornerY) / threeRadius) : Math.PI - Math.asin((h / 2 - cornerY) / threeRadius);
-
-    bgCtx.arc(ringX, h / 2, threeRadius, startAngle, endAngle, dir === -1);
-    bgCtx.lineTo(baseX, h - cornerY);
-    bgCtx.stroke();
-  }
-
-  // 駒描画（従来の70%サイズに調整）
-  function drawPieces() {
-    pieceCtx.clearRect(0, 0, stageW, stageH);
-
-    // 70%サイズ (以前の 0.028 -> 0.020)
-    const playerRadius = Math.max(12, stageH * 0.038);
-    const ballRadius = playerRadius * 0.72;
-
-    pieces.forEach(p => {
-      const px = p.x * stageW;
-      const py = p.y * stageH;
-      const isSelected = selectedPiece && selectedPiece.id === p.id;
-      const isDragging = draggingPiece && draggingPiece.id === p.id;
-
-      let drawY = py;
-      // ドラッグ中は指で隠れないよう上方に浮かせる
-      if (isDragging && !remoteDragStart) {
-        drawY -= 55;
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.add('hidden'), 2600);
       }
 
-      pieceCtx.save();
-
-      // 影
-      pieceCtx.shadowColor = 'rgba(0,0,0,0.35)';
-      pieceCtx.shadowBlur = (isSelected || isDragging) ? 14 : 5;
-      pieceCtx.shadowOffsetY = (isSelected || isDragging) ? 8 : 2;
-
-      if (p.team === 'ball') {
-        pieceCtx.beginPath();
-        pieceCtx.arc(px, drawY, ballRadius, 0, Math.PI * 2);
-        pieceCtx.fillStyle = '#ea580c';
-        pieceCtx.fill();
-        pieceCtx.strokeStyle = '#7c2d12';
-        pieceCtx.lineWidth = 1.5;
-        pieceCtx.stroke();
-      } else {
-        pieceCtx.beginPath();
-        pieceCtx.arc(px, drawY, playerRadius, 0, Math.PI * 2);
-        pieceCtx.fillStyle = p.team === 'red' ? '#ef4444' : '#2563eb';
-        pieceCtx.fill();
-        pieceCtx.strokeStyle = '#ffffff';
-        pieceCtx.lineWidth = 2;
-        pieceCtx.stroke();
-
-        // 選択中ハイライトリング
-        if (isSelected) {
-          pieceCtx.beginPath();
-          pieceCtx.arc(px, drawY, playerRadius + 5, 0, Math.PI * 2);
-          pieceCtx.strokeStyle = '#facc15';
-          pieceCtx.lineWidth = 3;
-          pieceCtx.stroke();
+      function initIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
         }
-
-        // 背番号
-        pieceCtx.shadowColor = 'transparent';
-        pieceCtx.fillStyle = '#ffffff';
-        pieceCtx.font = `bold ${Math.round(playerRadius * 1.15)}px sans-serif`;
-        pieceCtx.textAlign = 'center';
-        pieceCtx.textBaseline = 'middle';
-        pieceCtx.fillText(p.num, px, drawY);
       }
 
-      pieceCtx.restore();
-    });
-  }
-
-  // 矢印・線の再描画
-  function redrawDrawings() {
-    drawCtx.clearRect(0, 0, stageW, stageH);
-    drawings.forEach(d => renderStroke(drawCtx, d));
-  }
-
-  function renderStroke(ctx, stroke) {
-    if (!stroke.points || stroke.points.length < 2) return;
-
-    ctx.save();
-    ctx.strokeStyle = stroke.color;
-    ctx.fillStyle = stroke.color;
-    ctx.lineWidth = Math.max(3, stageW * 0.005);
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    if (stroke.type.includes('dash')) {
-      ctx.setLineDash([8, 6]);
-    } else {
-      ctx.setLineDash([]);
-    }
-
-    ctx.beginPath();
-    ctx.moveTo(stroke.points[0].x * stageW, stroke.points[0].y * stageH);
-    for (let i = 1; i < stroke.points.length; i++) {
-      ctx.lineTo(stroke.points[i].x * stageW, stroke.points[i].y * stageH);
-    }
-    ctx.stroke();
-
-    // 矢印の鏃
-    if (stroke.type.startsWith('arrow')) {
-      const pEnd = stroke.points[stroke.points.length - 1];
-      const pPrev = stroke.points[Math.max(0, stroke.points.length - 4)];
-      const endX = pEnd.x * stageW;
-      const endY = pEnd.y * stageH;
-      const prevX = pPrev.x * stageW;
-      const prevY = pPrev.y * stageH;
-
-      const angle = Math.atan2(endY - prevY, endX - prevX);
-      const headlen = Math.max(12, stageW * 0.016);
-
-      ctx.setLineDash([]);
-      ctx.beginPath();
-      ctx.moveTo(endX, endY);
-      ctx.lineTo(endX - headlen * Math.cos(angle - Math.PI / 6), endY - headlen * Math.sin(angle - Math.PI / 6));
-      ctx.lineTo(endX - headlen * Math.cos(angle + Math.PI / 6), endY - headlen * Math.sin(angle + Math.PI / 6));
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  // タッチ & マウスイベント処理
-  function getStageCoords(e) {
-    const rect = courtStage.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    return {
-      x: (clientX - rect.left) / stageW,
-      y: (clientY - rect.top) / stageH
-    };
-  }
-
-  function findPieceAt(coords) {
-    const playerRadius = Math.max(14, stageH * 0.04) / stageW;
-    for (let i = pieces.length - 1; i >= 0; i--) {
-      const p = pieces[i];
-      const dist = Math.hypot(p.x - coords.x, (p.y - coords.y) * (stageH / stageW));
-      if (dist < playerRadius * 1.5) {
-        return p;
+      // Navigation
+      function navigateTo(pageId) {
+        document.querySelectorAll('.page-panel').forEach((p) => {
+          p.classList.toggle('active', p.id === 'page-' + pageId);
+        });
+        document.querySelectorAll('.nav-link').forEach((btn) => {
+          const active = btn.getAttribute('data-nav') === pageId;
+          if (btn.classList.contains('bg-court-500')) return;
+          btn.classList.toggle('bg-tealbrand-50', active);
+          btn.classList.toggle('text-tealbrand-700', active);
+          btn.classList.toggle('font-bold', active);
+          btn.classList.toggle('text-slate-600', !active);
+        });
+        document.querySelectorAll('.mobile-nav-link').forEach((btn) => {
+          const active = btn.getAttribute('data-nav') === pageId;
+          btn.classList.toggle('bg-tealbrand-50', active);
+          btn.classList.toggle('text-tealbrand-700', active);
+        });
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (mobileMenu) mobileMenu.classList.add('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
-    }
-    return null;
-  }
 
-  pieceCanvas.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    const coords = getStageCoords(e);
-    const now = Date.now();
+      document.addEventListener('click', (e) => {
+        const navBtn = e.target.closest('[data-nav]');
+        if (navBtn) {
+          navigateTo(navBtn.getAttribute('data-nav'));
+          return;
+        }
+        const removeBtn = e.target.closest('.remove-row-btn');
+        if (removeBtn) {
+          const row = removeBtn.closest('.news-item, .faq-item, .record-row, .history-row, .sched-row');
+          if (row) {
+            row.remove();
+            saveEditsToLocal();
+            showToast('項目を削除しました');
+          }
+          return;
+        }
+      });
 
-    if (currentMode === 'move') {
-      const hitPiece = findPieceAt(coords);
+      // Mobile menu toggle
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+        document.getElementById('mobile-menu').classList.toggle('hidden');
+      });
 
-      // ダブルタップ検知（選択状態トグル）
-      if (now - lastTapTime < 320) {
-        if (hitPiece) {
-          selectedPiece = hitPiece;
+
+
+      // Edit Mode Logic
+      function setEditMode(enabled) {
+        isEditMode = enabled;
+        document.body.classList.toggle('edit-mode', enabled);
+        document.querySelectorAll('[data-editable]').forEach((el) => {
+          el.setAttribute('contenteditable', enabled ? 'true' : 'false');
+        });
+        const label = document.getElementById('toggle-edit-label');
+        const btn = document.getElementById('toggle-edit-btn');
+        if (enabled) {
+          label.textContent = '編集モードを終了する';
+          btn.classList.remove('bg-tealbrand-600', 'hover:bg-tealbrand-700');
+          btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+          showToast('編集モードON：文字をクリックして書き換えられます');
         } else {
-          selectedPiece = null;
+          label.textContent = '編集モードをONにする';
+          btn.classList.add('bg-tealbrand-600', 'hover:bg-tealbrand-700');
+          btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+          saveEditsToLocal();
         }
-        drawPieces();
-        lastTapTime = 0;
-        return;
-      }
-      lastTapTime = now;
-
-      // 遠隔ドラッグ（駒選択中のトラックパッド風スライド）
-      if (selectedPiece && !hitPiece) {
-        remoteDragStart = { startX: coords.x, startY: coords.y, pieceInitX: selectedPiece.x, pieceInitY: selectedPiece.y };
-        draggingPiece = selectedPiece;
-        return;
+        initIcons();
       }
 
-      // 通常ドラッグ
-      if (hitPiece) {
-        draggingPiece = hitPiece;
-        remoteDragStart = null;
-        dragOffset.x = coords.x - hitPiece.x;
-        dragOffset.y = coords.y - hitPiece.y;
-        drawPieces();
+      function saveEditsToLocal() {
+        try {
+          const texts = {};
+          document.querySelectorAll('[data-editable]').forEach((el) => {
+            texts[el.getAttribute('data-editable')] = el.innerHTML;
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ texts }));
+        } catch (err) {
+          // Ignore storage errors in restricted environments
+        }
       }
-    } else if (currentMode === 'draw') {
-      currentStroke = {
-        color: penColor,
-        type: lineType,
-        points: [coords]
-      };
-    } else if (currentMode === 'erase') {
-      eraseStrokeAt(coords);
-    }
-  });
 
-  window.addEventListener('pointermove', (e) => {
-    if (!draggingPiece && !currentStroke) return;
-    const coords = getStageCoords(e);
-
-    if (currentMode === 'move' && draggingPiece) {
-      if (remoteDragStart) {
-        const dx = coords.x - remoteDragStart.startX;
-        const dy = coords.y - remoteDragStart.startY;
-        draggingPiece.x = Math.max(0.02, Math.min(0.98, remoteDragStart.pieceInitX + dx));
-        draggingPiece.y = Math.max(0.02, Math.min(0.98, remoteDragStart.pieceInitY + dy));
-      } else {
-        draggingPiece.x = Math.max(0.02, Math.min(0.98, coords.x - dragOffset.x));
-        draggingPiece.y = Math.max(0.02, Math.min(0.98, coords.y - dragOffset.y));
+      function loadEditsFromLocal() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (data && data.texts) {
+            Object.keys(data.texts).forEach((k) => {
+              const el = document.querySelector('[data-editable="' + k + '"]');
+              if (el) el.innerHTML = data.texts[k];
+            });
+          }
+        } catch (err) {
+          // Ignore
+        }
       }
-      drawPieces();
-    } else if (currentMode === 'draw' && currentStroke) {
-      currentStroke.points.push(coords);
-      redrawDrawings();
-      renderStroke(drawCtx, currentStroke);
-    } else if (currentMode === 'erase') {
-      eraseStrokeAt(coords);
-    }
-  });
 
-  window.addEventListener('pointerup', () => {
-    if (draggingPiece) {
-      draggingPiece = null;
-      remoteDragStart = null;
-      drawPieces();
-    }
-    if (currentStroke) {
-      if (currentStroke.points.length > 2) {
-        drawings.push(currentStroke);
+      document.addEventListener('input', (e) => {
+        if (isEditMode && e.target.closest('[data-editable]')) {
+          saveEditsToLocal();
+        }
+      });
+
+      document.getElementById('admin-fab').addEventListener('click', () => {
+        document.getElementById('admin-panel').classList.toggle('hidden');
+      });
+      document.getElementById('close-admin-panel').addEventListener('click', () => {
+        document.getElementById('admin-panel').classList.add('hidden');
+      });
+      document.getElementById('toggle-edit-btn').addEventListener('click', () => {
+        setEditMode(!isEditMode);
+      });
+
+
+
+      // Add dynamic rows in edit mode
+      document.getElementById('add-news-btn').addEventListener('click', () => {
+        const list = document.getElementById('news-list');
+        const id = Date.now();
+        const div = document.createElement('div');
+        div.className = 'news-item p-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 justify-between';
+        div.innerHTML =
+          '<div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">' +
+            '<div class="flex items-center gap-2 shrink-0">' +
+              '<span class="text-xs font-bold text-slate-500" data-editable="news-date-' + id + '" contenteditable="true">2026.12.15</span>' +
+              '<span class="px-2 py-0.5 rounded bg-court-500 text-white text-[11px] font-bold" data-editable="news-tag-' + id + '" contenteditable="true">お知らせ</span>' +
+            '</div>' +
+            '<p class="text-sm font-medium text-slate-800" data-editable="news-text-' + id + '" contenteditable="true">新しいお知らせ内容を入力してください。</p>' +
+          '</div>' +
+          '<button type="button" class="edit-only remove-row-btn text-xs text-red-600 hover:text-red-700 font-bold shrink-0">削除</button>';
+        list.prepend(div);
+        showToast('お知らせを追加しました');
+      });
+
+      document.getElementById('add-faq-btn').addEventListener('click', () => {
+        const list = document.getElementById('faq-list');
+        const id = Date.now();
+        const div = document.createElement('div');
+        div.className = 'faq-item bg-white border border-slate-200 rounded-xl p-4 sm:p-5';
+        div.innerHTML =
+          '<div class="flex items-start justify-between gap-3">' +
+            '<div class="font-bold text-tealbrand-800 text-sm sm:text-base" data-editable="faq-q-' + id + '" contenteditable="true">Q. 新しい質問を入力してください</div>' +
+            '<button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>' +
+          '</div>' +
+          '<p class="text-sm text-slate-600 mt-2 leading-relaxed" data-editable="faq-a-' + id + '" contenteditable="true">A. 回答を入力してください。</p>';
+        list.appendChild(div);
+        showToast('質問を追加しました');
+      });
+
+      document.getElementById('add-recent-btn').addEventListener('click', () => {
+        const list = document.getElementById('recent-list');
+        const id = Date.now();
+        const div = document.createElement('div');
+        div.className = 'record-row p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3';
+        div.innerHTML =
+          '<div>' +
+            '<div class="text-xs font-bold text-court-600" data-editable="rec-year-' + id + '" contenteditable="true">2026年○月</div>' +
+            '<div class="font-bold text-slate-900 text-sm mt-0.5" data-editable="rec-title-' + id + '" contenteditable="true">大会名を入力</div>' +
+            '<div class="text-xs text-slate-600 mt-1" data-editable="rec-detail-' + id + '" contenteditable="true">成績・結果を入力</div>' +
+          '</div>' +
+          '<button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>';
+        list.prepend(div);
+        showToast('成績を追加しました');
+      });
+
+      document.getElementById('add-history-btn').addEventListener('click', () => {
+        const list = document.getElementById('history-list');
+        const id = Date.now();
+        const div = document.createElement('div');
+        div.className = 'history-row p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 flex items-start justify-between gap-3';
+        div.innerHTML =
+          '<div>' +
+            '<span class="inline-block px-2 py-0.5 rounded bg-tealbrand-600 text-white text-[11px] font-bold mb-1" data-editable="hist-badge-' + id + '" contenteditable="true">大会実績</span>' +
+            '<div class="font-bold text-slate-900 text-sm" data-editable="hist-title-' + id + '" contenteditable="true">大会名・年度を入力</div>' +
+            '<div class="text-xs text-slate-600 mt-0.5" data-editable="hist-detail-' + id + '" contenteditable="true">出場チーム・成績を入力</div>' +
+          '</div>' +
+          '<button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>';
+        list.prepend(div);
+        showToast('大会履歴を追加しました');
+      });
+
+      document.getElementById('add-schedule-btn').addEventListener('click', () => {
+        const grid = document.getElementById('schedule-grid');
+        const id = Date.now();
+        const div = document.createElement('div');
+        div.className = 'sched-row p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2';
+        div.innerHTML =
+          '<div>' +
+            '<span class="inline-block px-2 py-0.5 rounded bg-tealbrand-600 text-white text-xs font-bold" data-editable="sch-m-' + id + '" contenteditable="true">○月</span>' +
+            '<div class="font-bold text-slate-800 text-sm mt-1.5" data-editable="sch-t-' + id + '" contenteditable="true">行事・大会名を入力</div>' +
+          '</div>' +
+          '<button type="button" class="edit-only remove-row-btn text-xs text-red-600 font-bold shrink-0">削除</button>';
+        grid.appendChild(div);
+        showToast('予定を追加しました');
+      });
+
+      // Export clean public HTML
+      document.getElementById('export-html-btn').addEventListener('click', () => {
+        const wasEdit = isEditMode;
+        if (wasEdit) setEditMode(false);
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelector('body').classList.remove('edit-mode');
+        clone.querySelectorAll('[contenteditable]').forEach((el) => el.removeAttribute('contenteditable'));
+        const panel = clone.querySelector('#admin-panel');
+        if (panel) panel.classList.add('hidden');
+        const dock = clone.querySelector('#admin-dock');
+        if (dock) dock.classList.add('hidden');
+        const authModal = clone.querySelector('#admin-auth-modal');
+        if (authModal) authModal.classList.add('hidden');
+        const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        if (wasEdit) setEditMode(true);
+        showToast('公開用 index.html をダウンロードしました');
+      });
+
+      // Admin-only unlock (?edit=1, Ctrl+Shift+E, or 5 rapid clicks on brand logo)
+      const ADMIN_PASSCODE = 'shiratake1992';
+      let adminUnlocked = false;
+      function openAuthModal() {
+        if (adminUnlocked) {
+          document.getElementById('admin-dock').classList.remove('hidden');
+          document.getElementById('admin-panel').classList.remove('hidden');
+          return;
+        }
+        const modal = document.getElementById('admin-auth-modal');
+        const input = document.getElementById('admin-pass-input');
+        document.getElementById('admin-auth-err').classList.add('hidden');
+        input.value = '';
+        modal.classList.remove('hidden');
+        setTimeout(() => input.focus(), 50);
       }
-      currentStroke = null;
-      redrawDrawings();
-    }
-  });
 
-  // 個別消しゴム判定
-  function eraseStrokeAt(coords) {
-    const threshold = 0.035;
-    const initialLen = drawings.length;
-    drawings = drawings.filter(stroke => {
-      return !stroke.points.some(p => Math.hypot(p.x - coords.x, (p.y - coords.y) * (stageH / stageW)) < threshold);
-    });
-    if (drawings.length !== initialLen) {
-      redrawDrawings();
-    }
-  }
+      document.getElementById('close-auth-modal').addEventListener('click', () => {
+        document.getElementById('admin-auth-modal').classList.add('hidden');
+      });
 
-  // ツールバー操作
-  function setMode(mode) {
-    currentMode = mode;
-    document.querySelectorAll('#sidebar-left .tool-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById(`btn-mode-${mode}`).classList.add('active');
-    if (mode !== 'move') {
-      selectedPiece = null;
-      drawPieces();
-    }
-  }
+      document.getElementById('admin-auth-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = document.getElementById('admin-pass-input').value.trim();
+        if (val === ADMIN_PASSCODE) {
+          adminUnlocked = true;
+          document.getElementById('admin-auth-modal').classList.add('hidden');
+          document.getElementById('admin-dock').classList.remove('hidden');
+          document.getElementById('admin-panel').classList.remove('hidden');
+          showToast('管理者モードを解除しました');
+        } else {
+          document.getElementById('admin-auth-err').classList.remove('hidden');
+        }
+      });
 
-  function setPenColor(color, el) {
-    penColor = color;
-    document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
-    el.classList.add('active');
-    setMode('draw');
-  }
+      let logoClicks = 0;
+      let logoTimer = null;
+      const logoBtn = document.getElementById('brand-logo-btn');
+      if (logoBtn) {
+        logoBtn.addEventListener('click', () => {
+          logoClicks++;
+          clearTimeout(logoTimer);
+          logoTimer = setTimeout(() => { logoClicks = 0; }, 1600);
+          if (logoClicks >= 5) {
+            logoClicks = 0;
+            openAuthModal();
+          }
+        });
+      }
 
-  function setLineType(type) {
-    lineType = type;
-    document.querySelectorAll('.line-type-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById(`btn-line-${type}`).classList.add('active');
-    setMode('draw');
-  }
+      document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.shiftKey && (e.key === 'E' || e.key === 'e')) {
+          e.preventDefault();
+          openAuthModal();
+        }
+      });
 
-  function undoDraw() {
-    drawings.pop();
-    redrawDrawings();
-  }
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('edit') === '1') {
+        openAuthModal();
+      }
 
-  function clearDraw() {
-    if (drawings.length === 0) return;
-    drawings = [];
-    redrawDrawings();
-  }
-
-  function resetPieces() {
-    pieces = JSON.parse(JSON.stringify(defaultPositions));
-    selectedPiece = null;
-    draggingPiece = null;
-    drawPieces();
-  }
-
-  // 自動リサイズ監視
-  window.addEventListener('resize', resizeStage);
-  window.addEventListener('orientationchange', () => {
-    setTimeout(resizeStage, 100);
-    setTimeout(resizeStage, 500);
-  });
-  window.addEventListener('load', () => {
-    resizeStage();
-    setTimeout(resizeStage, 150);
-    setTimeout(resizeStage, 600);
-  });
-</script>
+      loadEditsFromLocal();
+      initIcons();
+    })();
+  </script>
 </body>
 </html>
